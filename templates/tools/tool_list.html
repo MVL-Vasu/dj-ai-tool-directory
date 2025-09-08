@@ -1,0 +1,464 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}All AI Tools - AI Tools Directory{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-slate-50 to-blue-50 dark:from-gray-800 dark:to-gray-900 border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+                    {% if request.GET.q %}
+                        <i class="fas fa-search text-blue-600 mr-3"></i>
+                        Search Results
+                    {% elif current_category %}
+                        <i class="fas fa-layer-group text-purple-600 mr-3"></i>
+                        {{ current_category }} Tools
+                    {% else %}
+                        <i class="fas fa-robot text-blue-600 mr-3"></i>
+                        AI Tools Directory
+                    {% endif %}
+                </h1>
+                {% if request.GET.q %}
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-4">
+                        Results for "<span class="text-blue-600 dark:text-blue-400 font-semibold">{{ request.GET.q }}</span>"
+                    </p>
+                {% endif %}
+                <div class="flex items-center justify-center space-x-6 text-gray-600 dark:text-gray-400">
+                    <div class="flex items-center">
+                        <i class="fas fa-database mr-2 text-blue-500"></i>
+                        <span class="font-semibold">{{ tools.paginator.count }}</span> 
+                        <span class="ml-1">tool{{ tools.paginator.count|pluralize }} found</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-tags mr-2 text-green-500"></i>
+                        <span>Multiple categories</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Enhanced Search and Sort Bar -->
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex flex-col lg:flex-row lg:items-center gap-4">
+                        <div class="flex-1">
+                            <form method="GET" class="flex">
+                                <div class="relative flex-1">
+                                    <input type="text" name="q" placeholder="Search tools, categories, or features..." 
+                                           value="{{ request.GET.q }}"
+                                           class="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class="fas fa-search text-gray-400"></i>
+                                    </div>
+                                </div>
+                                <button type="submit" class="ml-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold px-6 py-3 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl">
+                                    <i class="fas fa-search mr-2"></i>
+                                    Search
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4">
+                            <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                <i class="fas fa-sort mr-2 text-purple-500"></i>Sort by:
+                            </label>
+                            <select onchange="window.location.href=updateUrlParameter(window.location.href, 'sort', this.value)" 
+                                    class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
+                                <option value="-created_at" {% if current_sort == '-created_at' %}selected{% endif %}>
+                                    <i class="fas fa-clock"></i> Newest First
+                                </option>
+                                <option value="-views_count" {% if current_sort == '-views_count' %}selected{% endif %}>
+                                    <i class="fas fa-fire"></i> Most Popular
+                                </option>
+                                <option value="name" {% if current_sort == 'name' %}selected{% endif %}>
+                                    <i class="fas fa-sort-alpha-down"></i> Alphabetical
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Sidebar Filters -->
+            <div class="lg:w-1/4">
+                <!-- Filter Card -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center mb-6">
+                        <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center mr-3">
+                            <i class="fas fa-filter text-white"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white">Filter Tools</h3>
+                    </div>
+                    
+                    <form method="GET" id="filter-form" class="space-y-6">
+                        {% if request.GET.q %}
+                            <input type="hidden" name="q" value="{{ request.GET.q }}">
+                        {% endif %}
+                        
+                        <!-- Category Filter -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                <i class="fas fa-layer-group mr-2 text-blue-500"></i>Category
+                            </label>
+                            <div class="relative">
+                                {{ filter_form.category }}
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-chevron-down text-gray-400 text-sm"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Pricing Filter -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                <i class="fas fa-dollar-sign mr-2 text-green-500"></i>Pricing Model
+                            </label>
+                            <div class="relative">
+                                {{ filter_form.pricing_model }}
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-chevron-down text-gray-400 text-sm"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl">
+                                <i class="fas fa-search mr-2"></i>
+                                Apply Filters
+                            </button>
+                            
+                            {% if request.GET.category or request.GET.pricing_model %}
+                                <a href="{% if request.GET.q %}?q={{ request.GET.q }}{% else %}?{% endif %}" 
+                                   class="block w-full text-center border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold py-3 px-4 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200">
+                                    <i class="fas fa-times mr-2"></i>
+                                    Clear Filters
+                                </a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Categories Card -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center mb-6">
+                        <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-600 rounded-xl flex items-center justify-center mr-3">
+                            <i class="fas fa-th-large text-white"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white">Categories</h3>
+                    </div>
+                    <div class="space-y-1">
+                        <a href="{% url 'tools:tool_list' %}" 
+                           class="group flex items-center justify-between p-3 rounded-xl transition-all duration-200 {% if not current_category %}bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-semibold{% else %}text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400{% endif %}">
+                            <div class="flex items-center">
+                                <i class="fas fa-th mr-3 text-sm"></i>
+                                <span>All Categories</span>
+                            </div>
+                        </a>
+                        {% for category in categories %}
+                            <a href="?category={{ category.slug }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" 
+                               class="group flex items-center justify-between p-3 rounded-xl transition-all duration-200 {% if current_category == category.slug %}bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-semibold{% else %}text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400{% endif %}">
+                                <div class="flex items-center">
+                                    {% if category.icon %}
+                                        <i class="{{ category.icon }} mr-3 text-sm"></i>
+                                    {% else %}
+                                        <i class="fas fa-folder mr-3 text-sm"></i>
+                                    {% endif %}
+                                    <span>{{ category.name }}</span>
+                                </div>
+                                <span class="text-xs bg-gray-200 dark:bg-gray-600 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-full font-medium group-hover:bg-blue-100 dark:group-hover:bg-blue-800 group-hover:text-blue-600 dark:group-hover:text-blue-300 transition-colors">
+                                    {{ category.get_tools_count }}
+                                </span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="lg:w-3/4">
+                {% if tools %}
+                    <!-- Tools Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
+                        {% for tool in tools %}
+                            <div class="tool-card group relative bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden transition-all duration-300 hover:border-blue-300 dark:hover:border-blue-500 hover:-translate-y-1">
+                                <!-- Tool Header with Logo -->
+                                <div class="relative h-40 bg-gradient-to-br from-gray-50 via-blue-50/30 to-indigo-50/50 dark:from-gray-800 dark:via-gray-700 dark:to-gray-750 p-4 flex items-center justify-center">
+                                    <!-- Featured Badge -->
+                                    {% if tool.is_featured %}
+                                        <div class="absolute top-2 left-2 z-10">
+                                            <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm">
+                                                <i class="fas fa-star text-xs mr-1"></i>Featured
+                                            </span>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <!-- Pricing Badge -->
+                                    <div class="absolute top-2 right-2 z-10">
+                                        <span class="pricing-badge {{ tool.pricing_model }} inline-flex items-center px-2 py-1 rounded-md text-xs font-medium shadow-sm">
+                                            {% if tool.pricing_model == 'free' %}
+                                                <i class="fas fa-gift text-xs mr-1"></i>
+                                            {% elif tool.pricing_model == 'freemium' %}
+                                                <i class="fas fa-unlock text-xs mr-1"></i>
+                                            {% elif tool.pricing_model == 'paid' %}
+                                                <i class="fas fa-dollar-sign text-xs mr-1"></i>
+                                            {% else %}
+                                                <i class="fas fa-calendar text-xs mr-1"></i>
+                                            {% endif %}
+                                            {{ tool.get_pricing_model_display }}
+                                        </span>
+                                    </div>
+                                    
+                                    <!-- Logo -->
+                                    <div class="relative z-10">
+                                        {% if tool.logo %}
+                                            <div class="w-16 h-16 md:w-20 md:h-20 rounded-lg bg-white dark:bg-gray-800 shadow-md p-2 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                                <img src="{{ tool.logo.url }}" 
+                                                     alt="{{ tool.name }} logo" 
+                                                     class="max-w-full max-h-full object-contain">
+                                            </div>
+                                        {% else %}
+                                            <div class="w-16 h-16 md:w-20 md:h-20 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 shadow-md flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                                <i class="fas fa-robot text-2xl md:text-3xl text-white"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <!-- Hover Actions -->
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-4">
+                                        <div class="flex space-x-2">
+                                            <a href="{{ tool.website_url }}" target="_blank" 
+                                               class="w-8 h-8 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-gray-800 shadow-lg transition-all duration-200">
+                                                <i class="fas fa-external-link-alt text-xs"></i>
+                                            </a>
+                                            <a href="{% url 'tools:tool_detail' tool.slug %}" 
+                                               class="w-8 h-8 bg-blue-600/90 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-blue-600 shadow-lg transition-all duration-200"
+                                               data-tool-slug="{{ tool.slug }}">
+                                                <i class="fas fa-info text-xs"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Content -->
+                                <div class="p-5">
+                                    <!-- Title and Category -->
+                                    <div class="mb-3">
+                                        <div class="flex items-start justify-between mb-2">
+                                            <h3 class="text-lg font-bold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200 line-clamp-1">
+                                                <a href="{% url 'tools:tool_detail' tool.slug %}" 
+                                                   data-tool-slug="{{ tool.slug }}" 
+                                                   class="hover:underline">
+                                                    {{ tool.name }}
+                                                </a>
+                                            </h3>
+                                        </div>
+                                        
+                                        <div class="flex items-center justify-between">
+                                            <span class="category-badge inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium">
+                                                {% if tool.category.icon %}
+                                                    <i class="{{ tool.category.icon }} text-xs mr-1"></i>
+                                                {% endif %}
+                                                {{ tool.category.name }}
+                                            </span>
+                                            <div class="flex items-center text-xs text-gray-500 dark:text-gray-400">
+                                                <i class="fas fa-eye text-xs mr-1"></i>
+                                                <span class="font-medium">{{ tool.views_count }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Description -->
+                                    <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed mb-3 line-clamp-2">
+                                        {{ tool.short_description }}
+                                    </p>
+                                    
+                                    <!-- Tags -->
+                                    {% if tool.tags.all %}
+                                        <div class="flex flex-wrap gap-1 mb-4">
+                                            {% for tag in tool.tags.all|slice:":2" %}
+                                                <a href="{% url 'tools:tag_detail' tag.name %}" 
+                                                   class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-700 hover:bg-blue-100 hover:text-blue-700 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-blue-800 dark:hover:text-blue-200 transition-colors duration-200">
+                                                    #{{ tag.name }}
+                                                </a>
+                                            {% endfor %}
+                                            {% if tool.tags.count > 2 %}
+                                                <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400">
+                                                    +{{ tool.tags.count|add:"-2" }}
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <!-- Footer -->
+                                    <div class="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-700">
+                                        <div class="flex items-center text-xs text-gray-500 dark:text-gray-400">
+                                            <i class="fas fa-calendar text-xs mr-1"></i>
+                                            <span>{{ tool.created_at|date:"M d" }}</span>
+                                        </div>
+                                        <a href="{% url 'tools:tool_detail' tool.slug %}" 
+                                           class="inline-flex items-center text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors duration-200"
+                                           data-tool-slug="{{ tool.slug }}">
+                                            View Details
+                                            <i class="fas fa-arrow-right text-xs ml-1 group-hover:translate-x-0.5 transition-transform duration-200"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if tools.has_other_pages %}
+                        <div class="flex items-center justify-between bg-white dark:bg-gray-800 px-6 py-3 rounded-lg shadow-md">
+                            <div class="flex items-center text-sm text-gray-700 dark:text-gray-300">
+                                Showing {{ tools.start_index }} to {{ tools.end_index }} of {{ tools.paginator.count }} results
+                            </div>
+                            
+                            <div class="flex items-center space-x-2">
+                                {% if tools.has_previous %}
+                                    <a href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.category %}category={{ request.GET.category }}&{% endif %}{% if request.GET.pricing_model %}pricing_model={{ request.GET.pricing_model }}&{% endif %}page=1" 
+                                       class="px-3 py-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                                        First
+                                    </a>
+                                    <a href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.category %}category={{ request.GET.category }}&{% endif %}{% if request.GET.pricing_model %}pricing_model={{ request.GET.pricing_model }}&{% endif %}page={{ tools.previous_page_number }}" 
+                                       class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded">
+                                        Previous
+                                    </a>
+                                {% endif %}
+                                
+                                <span class="px-3 py-1 text-sm bg-blue-600 text-white rounded">
+                                    {{ tools.number }}
+                                </span>
+                                
+                                {% if tools.has_next %}
+                                    <a href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.category %}category={{ request.GET.category }}&{% endif %}{% if request.GET.pricing_model %}pricing_model={{ request.GET.pricing_model }}&{% endif %}page={{ tools.next_page_number }}" 
+                                       class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded">
+                                        Next
+                                    </a>
+                                    <a href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.category %}category={{ request.GET.category }}&{% endif %}{% if request.GET.pricing_model %}pricing_model={{ request.GET.pricing_model }}&{% endif %}page={{ tools.paginator.num_pages }}" 
+                                       class="px-3 py-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                                        Last
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <!-- No Results -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-12 text-center">
+                        <i class="fas fa-search text-6xl text-gray-300 dark:text-gray-600 mb-6"></i>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">No tools found</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-6">
+                            {% if request.GET.q %}
+                                We couldn't find any tools matching "{{ request.GET.q }}". Try adjusting your search terms or filters.
+                            {% else %}
+                                No tools are available with the current filters.
+                            {% endif %}
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <a href="{% url 'tools:tool_list' %}" class="btn-primary">
+                                <i class="fas fa-list mr-2"></i>
+                                View All Tools
+                            </a>
+                            <a href="{% url 'tools:submit_tool' %}" class="btn-outline">
+                                <i class="fas fa-plus mr-2"></i>
+                                Submit a Tool
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.line-clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Ensure tool cards have consistent height and proper spacing */
+.tool-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.tool-card .p-5 {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.tool-card .border-t {
+    margin-top: auto;
+}
+
+/* Improve backdrop blur support */
+@supports (backdrop-filter: blur(10px)) {
+    .backdrop-blur-sm {
+        backdrop-filter: blur(4px);
+    }
+}
+
+/* Enhance hover animations */
+.tool-card:hover {
+    transform: translateY(-4px);
+}
+
+/* Better shadow transitions */
+.tool-card {
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+.tool-card:hover {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateUrlParameter(url, param, paramVal) {
+    var newAdditionalURL = "";
+    var tempArray = url.split("?");
+    var baseURL = tempArray[0];
+    var additionalURL = tempArray[1];
+    var temp = "";
+    if (additionalURL) {
+        tempArray = additionalURL.split("&");
+        for (var i = 0; i < tempArray.length; i++) {
+            if (tempArray[i].split('=')[0] != param) {
+                newAdditionalURL += temp + tempArray[i];
+                temp = "&";
+            }
+        }
+    }
+    var rows_txt = temp + "" + param + "=" + paramVal;
+    return baseURL + "?" + newAdditionalURL + rows_txt;
+}
+</script>
+{% endblock %}

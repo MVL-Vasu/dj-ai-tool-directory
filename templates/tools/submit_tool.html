@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Submit AI Tool - AI Tools Directory{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                <i class="fas fa-plus-circle mr-3 text-blue-600"></i>
+                Submit Your AI Tool
+            </h1>
+            <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+                Share your amazing AI tool with our community! Help others discover innovative solutions 
+                by submitting your tool for review and approval.
+            </p>
+        </div>
+
+        <!-- Guidelines Card -->
+        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-2xl p-6 mb-8">
+            <h2 class="text-lg font-semibold text-blue-800 dark:text-blue-200 mb-3">
+                <i class="fas fa-info-circle mr-2"></i>Submission Guidelines
+            </h2>
+            <ul class="space-y-2 text-blue-700 dark:text-blue-300">
+                <li class="flex items-start">
+                    <i class="fas fa-check-circle mr-2 mt-1 text-green-500"></i>
+                    Provide accurate and complete information about your tool
+                </li>
+                <li class="flex items-start">
+                    <i class="fas fa-check-circle mr-2 mt-1 text-green-500"></i>
+                    Upload a high-quality logo (PNG, JPG, or SVG format)
+                </li>
+                <li class="flex items-start">
+                    <i class="fas fa-check-circle mr-2 mt-1 text-green-500"></i>
+                    Write clear, engaging descriptions that highlight key features
+                </li>
+                <li class="flex items-start">
+                    <i class="fas fa-check-circle mr-2 mt-1 text-green-500"></i>
+                    All submissions are reviewed before going live (typically 24-48 hours)
+                </li>
+            </ul>
+        </div>
+
+        <!-- Submission Form -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden">
+            <div class="px-8 py-6 border-b border-gray-200 dark:border-gray-700">
+                <h2 class="text-2xl font-semibold text-gray-900 dark:text-white flex items-center">
+                    <i class="fas fa-edit mr-3 text-purple-600"></i>
+                    Tool Information
+                </h2>
+                <p class="text-gray-600 dark:text-gray-400 mt-1">
+                    Fill in the details about your AI tool below
+                </p>
+            </div>
+
+            <div class="p-8">
+                <form method="post" enctype="multipart/form-data" class="space-y-8">
+                    {% csrf_token %}
+
+                    <!-- Basic Information -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Tool Name -->
+                        <div class="lg:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                <i class="fas fa-tag mr-2 text-blue-500"></i>Tool Name *
+                            </label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="mt-1 text-sm text-red-600">
+                                    {{ form.name.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Category -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                <i class="fas fa-folder mr-2 text-purple-500"></i>Category *
+                            </label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                                <div class="mt-1 text-sm text-red-600">
+                                    {{ form.category.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Website URL -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                <i class="fas fa-globe mr-2 text-green-500"></i>Website URL *
+                            </label>
+                            {{ form.website_url }}
+                            {% if form.website_url.errors %}
+                                <div class="mt-1 text-sm text-red-600">
+                                    {{ form.website_url.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Short Description -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <i class="fas fa-align-left mr-2 text-indigo-500"></i>Short Description *
+                        </label>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">
+                            Brief description shown on tool cards (max 150 characters)
+                        </p>
+                        {{ form.short_description }}
+                        {% if form.short_description.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {{ form.short_description.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Full Description -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <i class="fas fa-file-alt mr-2 text-orange-500"></i>Full Description *
+                        </label>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">
+                            Detailed description with features, use cases, and benefits
+                        </p>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {{ form.description.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Logo Upload -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <i class="fas fa-image mr-2 text-pink-500"></i>Logo
+                        </label>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">
+                            Upload a square logo (recommended: 200x200px or larger)
+                        </p>
+                        <div class="relative">
+                            {{ form.logo }}
+                            {% if form.logo.errors %}
+                                <div class="mt-1 text-sm text-red-600">
+                                    {{ form.logo.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Tags -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <i class="fas fa-tags mr-2 text-yellow-500"></i>Tags
+                        </label>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">
+                            Add relevant tags separated by commas (e.g., "machine learning, nlp, chatbot")
+                        </p>
+                        {{ form.tags }}
+                        {% if form.tags.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {{ form.tags.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Pricing Information -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Pricing Model -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                <i class="fas fa-dollar-sign mr-2 text-green-600"></i>Pricing Model *
+                            </label>
+                            {{ form.pricing_model }}
+                            {% if form.pricing_model.errors %}
+                                <div class="mt-1 text-sm text-red-600">
+                                    {{ form.pricing_model.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Pricing Details -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                <i class="fas fa-info-circle mr-2 text-cyan-500"></i>Pricing Details
+                            </label>
+                            {{ form.pricing_details }}
+                            {% if form.pricing_details.errors %}
+                                <div class="mt-1 text-sm text-red-600">
+                                    {{ form.pricing_details.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-6 border-t border-gray-200 dark:border-gray-700">
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <button type="submit" 
+                                    class="flex-1 sm:flex-initial inline-flex justify-center items-center px-8 py-4 border border-transparent text-lg font-medium rounded-xl text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105">
+                                <i class="fas fa-paper-plane mr-3"></i>
+                                Submit for Review
+                            </button>
+                            
+                            <a href="{% url 'tools:home' %}" 
+                               class="flex-1 sm:flex-initial inline-flex justify-center items-center px-6 py-4 border border-gray-300 dark:border-gray-600 text-lg font-medium rounded-xl text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-all duration-200">
+                                <i class="fas fa-times mr-3"></i>
+                                Cancel
+                            </a>
+                        </div>
+                        
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-4 text-center">
+                            <i class="fas fa-clock mr-1"></i>
+                            Your submission will be reviewed within 24-48 hours. You'll receive an email notification once it's approved.
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Recent Submissions (if user has any) -->
+        {% if user.submitted_tools.exists %}
+        <div class="mt-12">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+                <i class="fas fa-history mr-3 text-gray-600"></i>
+                Your Recent Submissions
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for tool in user.submitted_tools.all|slice:":6" %}
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center">
+                            {% if tool.logo %}
+                                <img src="{{ tool.logo.url }}" alt="{{ tool.name }}" class="w-12 h-12 rounded-lg object-cover">
+                            {% else %}
+                                <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+                                    <i class="fas fa-robot text-white text-lg"></i>
+                                </div>
+                            {% endif %}
+                            <div class="ml-3">
+                                <h3 class="font-semibold text-gray-900 dark:text-white">{{ tool.name }}</h3>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">{{ tool.category.name }}</p>
+                            </div>
+                        </div>
+                        
+                        {% if tool.is_approved %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                <i class="fas fa-check-circle mr-1"></i>Approved
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+                                <i class="fas fa-clock mr-1"></i>Pending
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">{{ tool.short_description }}</p>
+                    
+                    <div class="mt-4 flex items-center justify-between text-xs text-gray-500">
+                        <span>{{ tool.created_at|date:"M d, Y" }}</span>
+                        {% if tool.is_approved %}
+                            <a href="{{ tool.get_absolute_url }}" class="text-blue-600 hover:text-blue-800 dark:text-blue-400">
+                                View <i class="fas fa-external-link-alt ml-1"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="text-center mt-6">
+                <a href="{% url 'accounts:profile' %}" 
+                   class="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">
+                    View all your submissions <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+// Form enhancements
+document.addEventListener('DOMContentLoaded', function() {
+    // Character counter for short description
+    const shortDescField = document.querySelector('input[name="short_description"]');
+    if (shortDescField) {
+        const maxLength = 150;
+        const counter = document.createElement('div');
+        counter.className = 'text-xs text-gray-500 mt-1 text-right';
+        shortDescField.parentNode.appendChild(counter);
+        
+        function updateCounter() {
+            const length = shortDescField.value.length;
+            counter.textContent = `${length}/${maxLength} characters`;
+            if (length > maxLength) {
+                counter.className = 'text-xs text-red-500 mt-1 text-right';
+            } else {
+                counter.className = 'text-xs text-gray-500 mt-1 text-right';
+            }
+        }
+        
+        shortDescField.addEventListener('input', updateCounter);
+        updateCounter();
+    }
+    
+    // Logo preview
+    const logoInput = document.querySelector('input[name="logo"]');
+    if (logoInput) {
+        logoInput.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    let preview = document.querySelector('#logo-preview');
+                    if (!preview) {
+                        preview = document.createElement('div');
+                        preview.id = 'logo-preview';
+                        preview.className = 'mt-2';
+                        logoInput.parentNode.appendChild(preview);
+                    }
+                    preview.innerHTML = `
+                        <div class="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border">
+                            <img src="${e.target.result}" class="w-16 h-16 rounded-lg object-cover">
+                            <div>
+                                <p class="text-sm font-medium text-gray-900 dark:text-white">Logo Preview</p>
+                                <p class="text-xs text-gray-500">Looks good!</p>
+                            </div>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+    }
+});
+</script>
+
+{% endblock %}

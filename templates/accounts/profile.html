@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ user.get_full_name|default:user.username }} - Profile{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Profile Header with Inline Editing -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden mb-8">
+            <div class="bg-gradient-to-r from-blue-500 via-purple-500 to-indigo-500 h-32 relative">
+                <!-- Edit Mode Toggle Button -->
+                <button id="editToggle" 
+                        class="absolute top-4 right-4 inline-flex items-center px-4 py-2 border border-white border-opacity-50 text-sm font-medium rounded-lg text-white bg-black bg-opacity-20 hover:bg-opacity-30 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white transition-all duration-200">
+                    <i id="editIcon" class="fas fa-edit mr-2"></i>
+                    <span id="editText">Edit Profile</span>
+                </button>
+            </div>
+            
+            <!-- Profile Content -->
+            <div class="relative px-8 pb-8">
+                <!-- Avatar -->
+                <div class="absolute -top-16 left-8">
+                    <div class="w-32 h-32 rounded-full border-4 border-white dark:border-gray-800 bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center shadow-xl relative">
+                        {% if profile.avatar %}
+                            <img src="{{ profile.avatar.url }}" alt="{{ user.get_full_name|default:user.username }}" 
+                                 class="w-full h-full rounded-full object-cover">
+                        {% else %}
+                            <i class="fas fa-user text-4xl text-white"></i>
+                        {% endif %}
+                        
+                        <!-- Avatar upload in edit mode -->
+                        <div id="avatarUpload" class="hidden absolute inset-0 bg-black bg-opacity-50 rounded-full flex items-center justify-center">
+                            <label for="avatarInput" class="cursor-pointer text-white text-xs text-center">
+                                <i class="fas fa-camera block mb-1"></i>
+                                Change
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- View Mode -->
+                <div id="viewMode" class="pt-20">
+                    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between">
+                        <div class="flex-1">
+                            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                                {{ user.get_full_name|default:user.username }}
+                            </h1>
+                            <p class="text-gray-600 dark:text-gray-400 mt-1">
+                                @{{ user.username }}
+                                {% if user.is_staff %}
+                                    <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                                        <i class="fas fa-crown mr-1"></i> Staff
+                                    </span>
+                                {% endif %}
+                            </p>
+                            <p class="text-gray-500 dark:text-gray-500 text-sm mt-1">
+                                <i class="fas fa-envelope mr-1"></i>{{ user.email }}
+                            </p>
+                            <p class="text-gray-500 dark:text-gray-500 text-sm mt-1">
+                                <i class="fas fa-calendar-alt mr-1"></i>Joined {{ user.date_joined|date:"F Y" }}
+                            </p>
+                            
+                            <!-- Bio -->
+                            {% if profile.bio %}
+                                <div class="mt-4">
+                                    <p class="text-gray-700 dark:text-gray-300 leading-relaxed">{{ profile.bio }}</p>
+                                </div>
+                            {% else %}
+                                <div class="mt-4">
+                                    <p class="text-gray-500 dark:text-gray-400 italic">No bio added yet.</p>
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Social Links -->
+                            {% if profile.website or profile.twitter_handle or profile.github_username %}
+                                <div class="mt-4 flex flex-wrap gap-4">
+                                    {% if profile.website %}
+                                        <a href="{{ profile.website }}" target="_blank" rel="noopener noreferrer"
+                                           class="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors">
+                                            <i class="fas fa-globe mr-2"></i>Website
+                                        </a>
+                                    {% endif %}
+                                    {% if profile.twitter_handle %}
+                                        <a href="https://twitter.com/{{ profile.twitter_handle|cut:'@' }}" target="_blank" rel="noopener noreferrer"
+                                           class="inline-flex items-center text-blue-500 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">
+                                            <i class="fab fa-twitter mr-2"></i>{{ profile.twitter_handle }}
+                                        </a>
+                                    {% endif %}
+                                    {% if profile.github_username %}
+                                        <a href="https://github.com/{{ profile.github_username }}" target="_blank" rel="noopener noreferrer"
+                                           class="inline-flex items-center text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors">
+                                            <i class="fab fa-github mr-2"></i>{{ profile.github_username }}
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Edit Mode Form -->
+                <div id="editMode" class="hidden pt-20">
+                    <form method="post" enctype="multipart/form-data" class="space-y-6">
+                        {% csrf_token %}
+                        
+                        <!-- Hidden avatar input -->
+                        <input type="file" id="avatarInput" name="avatar" class="hidden" accept="image/*">
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- First Name -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <i class="fas fa-user mr-2 text-blue-500"></i>First Name
+                                </label>
+                                {{ user_form.first_name }}
+                            </div>
+                            
+                            <!-- Last Name -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <i class="fas fa-user mr-2 text-blue-500"></i>Last Name
+                                </label>
+                                {{ user_form.last_name }}
+                            </div>
+                        </div>
+                        
+                        <!-- Email -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                <i class="fas fa-envelope mr-2 text-green-500"></i>Email
+                            </label>
+                            {{ user_form.email }}
+                        </div>
+                        
+                        <!-- Bio -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                <i class="fas fa-align-left mr-2 text-green-500"></i>Bio
+                            </label>
+                            {{ profile_form.bio }}
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Website -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <i class="fas fa-globe mr-2 text-blue-500"></i>Website
+                                </label>
+                                {{ profile_form.website }}
+                            </div>
+                            
+                            <!-- Twitter -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <i class="fab fa-twitter mr-2 text-blue-400"></i>Twitter Handle
+                                </label>
+                                {{ profile_form.twitter_handle }}
+                            </div>
+                        </div>
+                        
+                        <!-- GitHub -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                <i class="fab fa-github mr-2 text-gray-700 dark:text-gray-300"></i>GitHub Username
+                            </label>
+                            {{ profile_form.github_username }}
+                        </div>
+                        
+                        <!-- Save/Cancel buttons -->
+                        <div class="flex gap-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                            <button type="submit" 
+                                    class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-xl text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200 shadow-lg hover:shadow-xl">
+                                <i class="fas fa-save mr-2"></i>
+                                Save Changes
+                            </button>
+                            
+                            <button type="button" id="cancelEdit"
+                                    class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-gray-300 dark:border-gray-600 text-base font-medium rounded-xl text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-all duration-200">
+                                <i class="fas fa-times mr-2"></i>
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 text-center">
+                <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-tools text-blue-600 text-xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.total_tools }}</h3>
+                <p class="text-gray-600 dark:text-gray-400">Tools Submitted</p>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 text-center">
+                <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.approved_tools }}</h3>
+                <p class="text-gray-600 dark:text-gray-400">Tools Approved</p>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 text-center">
+                <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-eye text-purple-600 text-xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.total_views }}</h3>
+                <p class="text-gray-600 dark:text-gray-400">Total Views</p>
+            </div>
+        </div>
+        
+        <!-- Submitted Tools -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white flex items-center">
+                    <i class="fas fa-tools mr-3 text-blue-600"></i>
+                    Submitted Tools
+                </h2>
+            </div>
+            
+            {% if submitted_tools %}
+                <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for tool in submitted_tools %}
+                        <div class="p-6 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <div class="flex items-center">
+                                        {% if tool.logo %}
+                                            <img src="{{ tool.logo.url }}" alt="{{ tool.name }}" 
+                                                 class="w-12 h-12 rounded-lg object-cover mr-4">
+                                        {% else %}
+                                            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center mr-4">
+                                                <i class="fas fa-robot text-white text-lg"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                                                <a href="{{ tool.get_absolute_url }}" 
+                                                   class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                                                    {{ tool.name }}
+                                                </a>
+                                            </h3>
+                                            <p class="text-gray-600 dark:text-gray-400 text-sm">{{ tool.tagline }}</p>
+                                            <div class="flex items-center mt-2 space-x-4 text-sm text-gray-500">
+                                                <span class="flex items-center">
+                                                    <i class="fas fa-calendar-alt mr-1"></i>
+                                                    {{ tool.created_at|date:"M d, Y" }}
+                                                </span>
+                                                <span class="flex items-center">
+                                                    <i class="fas fa-folder mr-1"></i>
+                                                    {{ tool.category.name }}
+                                                </span>
+                                                <span class="flex items-center">
+                                                    <i class="fas fa-eye mr-1"></i>
+                                                    {{ tool.views_count }} views
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    {% if tool.is_approved %}
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                            <i class="fas fa-check-circle mr-1"></i>
+                                            Approved
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+                                            <i class="fas fa-clock mr-1"></i>
+                                            Pending
+                                        </span>
+                                    {% endif %}
+                                    
+                                    {% if tool.is_featured %}
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200 ml-2">
+                                            <i class="fas fa-star mr-1"></i>
+                                            Featured
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <p class="text-gray-600 dark:text-gray-400 mt-3 line-clamp-2">{{ tool.short_description }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Submit New Tool Link -->
+                <div class="px-6 py-4 bg-gray-50 dark:bg-gray-700/50">
+                    <a href="{% url 'tools:submit_tool' %}" 
+                       class="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium transition-colors">
+                        <i class="fas fa-plus mr-2"></i>
+                        Submit New Tool
+                    </a>
+                </div>
+            {% else %}
+                <div class="p-12 text-center">
+                    <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-tools text-gray-400 text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">No tools submitted yet</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-6">Share your favorite AI tools with the community!</p>
+                    <a href="{% url 'tools:submit_tool' %}" 
+                       class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-xl text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105">
+                        <i class="fas fa-plus mr-2"></i>
+                        Submit Your First Tool
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Profile edit toggle functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const editToggle = document.getElementById('editToggle');
+    const editIcon = document.getElementById('editIcon');
+    const editText = document.getElementById('editText');
+    const viewMode = document.getElementById('viewMode');
+    const editMode = document.getElementById('editMode');
+    const avatarUpload = document.getElementById('avatarUpload');
+    const cancelEdit = document.getElementById('cancelEdit');
+    
+    let isEditing = false;
+    
+    function toggleEditMode() {
+        isEditing = !isEditing;
+        
+        if (isEditing) {
+            // Switch to edit mode
+            viewMode.classList.add('hidden');
+            editMode.classList.remove('hidden');
+            avatarUpload.classList.remove('hidden');
+            editIcon.className = 'fas fa-eye mr-2';
+            editText.textContent = 'View Profile';
+        } else {
+            // Switch to view mode
+            editMode.classList.add('hidden');
+            viewMode.classList.remove('hidden');
+            avatarUpload.classList.add('hidden');
+            editIcon.className = 'fas fa-edit mr-2';
+            editText.textContent = 'Edit Profile';
+        }
+    }
+    
+    editToggle.addEventListener('click', toggleEditMode);
+    cancelEdit.addEventListener('click', toggleEditMode);
+});
+</script>
+
+{% endblock %}

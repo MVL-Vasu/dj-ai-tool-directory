@@ -1,0 +1,315 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Tools Directory - Discover the Best AI Tools for Your Projects{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative bg-gradient-to-br from-blue-600 via-purple-700 to-blue-800 text-white py-20">
+    <div class="absolute inset-0 bg-black opacity-10"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h1 class="text-5xl md:text-6xl font-bold mb-6 animate-fade-in">
+            Discover the Best <span class="text-yellow-300">AI Tools</span>
+        </h1>
+        <p class="text-xl md:text-2xl mb-8 text-blue-100 max-w-3xl mx-auto animate-slide-up">
+            Find and explore cutting-edge AI tools to supercharge your projects. From machine learning to automation, 
+            we've curated the best tools for every need.
+        </p>
+        
+        <!-- Hero Search -->
+        <div class="max-w-2xl mx-auto mb-8">
+            <form method="GET" action="{% url 'tools:tool_list' %}" class="flex flex-col sm:flex-row gap-3">
+                <input type="text" 
+                       name="q" 
+                       placeholder="Search for AI tools, categories, or features..." 
+                       class="flex-1 px-6 py-4 text-lg text-gray-900 bg-white rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-300"
+                       value="{{ request.GET.q }}">
+                <button type="submit" 
+                        class="px-8 py-4 bg-yellow-500 hover:bg-yellow-400 text-black font-semibold rounded-lg transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-yellow-300">
+                    <i class="fas fa-search mr-2"></i>Search Tools
+                </button>
+            </form>
+        </div>
+        
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-8 max-w-2xl mx-auto text-center">
+            <div class="animate-fade-in">
+                <div class="text-3xl font-bold text-yellow-300">500+</div>
+                <div class="text-blue-100">AI Tools</div>
+            </div>
+            <div class="animate-fade-in">
+                <div class="text-3xl font-bold text-yellow-300">50+</div>
+                <div class="text-blue-100">Categories</div>
+            </div>
+            <div class="animate-fade-in">
+                <div class="text-3xl font-bold text-yellow-300">10K+</div>
+                <div class="text-blue-100">Users</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Tools Section -->
+{% if featured_tools %}
+<section class="py-16 bg-white dark:bg-gray-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                <i class="fas fa-star text-yellow-500 mr-3"></i>
+                Featured AI Tools
+            </h2>
+            <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+                Handpicked tools that are making waves in the AI community
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for tool in featured_tools %}
+                <div class="tool-card group">
+                    <div class="relative h-48 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-800">
+                        {% if tool.logo %}
+                            <img src="{{ tool.logo.url }}" 
+                                 alt="{{ tool.name }} logo" 
+                                 class="w-full h-full object-contain p-6">
+                        {% else %}
+                            <div class="flex items-center justify-center h-full">
+                                <i class="fas fa-robot text-6xl text-gray-400"></i>
+                            </div>
+                        {% endif %}
+                        <div class="absolute top-2 right-2">
+                            <span class="pricing-badge pricing-{{ tool.pricing_model }}">
+                                {{ tool.get_pricing_model_display }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
+                                {{ tool.name }}
+                            </h3>
+                            <span class="category-badge">{{ tool.category.name }}</span>
+                        </div>
+                        
+                        <p class="text-gray-600 dark:text-gray-400 mb-4 line-clamp-3">
+                            {{ tool.short_description }}
+                        </p>
+                        
+                        <!-- Tags -->
+                        <div class="flex flex-wrap mb-4">
+                            {% for tag in tool.tags.all|slice:":3" %}
+                                <span class="tag">{{ tag.name }}</span>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                                <i class="fas fa-eye mr-1"></i>
+                                {{ tool.views_count }} views
+                            </div>
+                            <div class="flex space-x-2">
+                                <a href="{{ tool.website_url }}" 
+                                   target="_blank" 
+                                   class="btn-outline text-sm">
+                                    <i class="fas fa-external-link-alt mr-1"></i>
+                                    Visit
+                                </a>
+                                <a href="{% url 'tools:tool_detail' tool.slug %}" 
+                                   class="btn-primary text-sm"
+                                   data-tool-slug="{{ tool.slug }}">
+                                    Learn More
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-12">
+            <a href="{% url 'tools:tool_list' %}" class="btn-primary text-lg px-8 py-3">
+                <i class="fas fa-th-large mr-2"></i>
+                Explore All Tools
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Categories Section -->
+{% if categories %}
+<section class="py-16 bg-gray-50 dark:bg-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                <i class="fas fa-layer-group text-blue-600 mr-3"></i>
+                Explore by Category
+            </h2>
+            <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+                Find the perfect AI tool for your specific use case
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {% for category in categories %}
+                <a href="{% url 'tools:category_detail' category.slug %}" 
+                   class="group card p-6 text-center hover:shadow-xl transition-all duration-300 hover:scale-105">
+                <div class="mb-4">
+                        {% if category.icon %}
+                            <i class="{{ category.icon }} text-4xl text-blue-600 group-hover:text-blue-700 transition-colors duration-200"></i>
+                        {% else %}
+                            <i class="fas fa-folder text-4xl text-blue-600 group-hover:text-blue-700 transition-colors duration-200"></i>
+                        {% endif %}
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
+                        {{ category.name }}
+                    </h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                        {{ category.description|truncatewords:10 }}
+                    </p>
+                    <span class="text-xs text-blue-600 dark:text-blue-400 font-medium">
+                        {{ category.get_tools_count }} tools
+                    </span>
+                </a>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-12">
+            <a href="{% url 'tools:categories' %}" class="btn-outline text-lg px-8 py-3">
+                <i class="fas fa-list mr-2"></i>
+                View All Categories
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Recent Tools Section -->
+{% if recent_tools %}
+<section class="py-16 bg-white dark:bg-gray-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                <i class="fas fa-clock text-green-600 mr-3"></i>
+                Recently Added
+            </h2>
+            <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+                Fresh AI tools added to our directory
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for tool in recent_tools %}
+                <div class="tool-card group">
+                    <div class="flex p-6">
+                        <div class="flex-shrink-0 mr-4">
+                            {% if tool.logo %}
+                                <img src="{{ tool.logo.url }}" 
+                                     alt="{{ tool.name }} logo" 
+                                     class="w-16 h-16 object-contain rounded-lg">
+                            {% else %}
+                                <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-robot text-2xl text-gray-400"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between mb-2">
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200 truncate">
+                                    {{ tool.name }}
+                                </h3>
+                                <span class="pricing-badge pricing-{{ tool.pricing_model }} ml-2">
+                                    {{ tool.get_pricing_model_display }}
+                                </span>
+                            </div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-3 line-clamp-2">
+                                {{ tool.short_description }}
+                            </p>
+                            <div class="flex items-center justify-between">
+                                <span class="category-badge text-xs">{{ tool.category.name }}</span>
+                                <a href="{% url 'tools:tool_detail' tool.slug %}" 
+                                   class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium text-sm"
+                                   data-tool-slug="{{ tool.slug }}">
+                                    Learn More <i class="fas fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Popular Tags Section -->
+{% if popular_tags %}
+<section class="py-16 bg-gray-50 dark:bg-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                <i class="fas fa-hashtag text-purple-600 mr-3"></i>
+                Popular Tags
+            </h2>
+            <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+                Discover tools by trending topics and technologies
+            </p>
+        </div>
+        
+        <div class="flex flex-wrap justify-center gap-3">
+            {% for tag in popular_tags %}
+                <a href="{% url 'tools:tag_detail' tag.name %}" 
+                   class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full hover:bg-blue-50 dark:hover:bg-gray-600 hover:text-blue-700 dark:hover:text-blue-400 transition-all duration-200 shadow-sm hover:shadow-md">
+                    <span class="mr-2">#{{ tag.name }}</span>
+                    <span class="text-xs bg-gray-200 dark:bg-gray-600 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-full">
+                        {{ tag.tool_count }}
+                    </span>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Section -->
+<section class="py-16 bg-blue-600 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="text-3xl md:text-4xl font-bold mb-6">
+            Ready to Share Your AI Tool?
+        </h2>
+        <p class="text-xl mb-8 text-blue-100 max-w-3xl mx-auto">
+            Join our community of AI enthusiasts and help others discover amazing tools. 
+            Submit your tool today and reach thousands of potential users.
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center gap-4">
+            <a href="{% url 'tools:submit_tool' %}" class="btn-secondary text-lg px-8 py-3 bg-white text-blue-600 hover:bg-gray-100">
+                <i class="fas fa-plus mr-2"></i>
+                Submit Your Tool
+            </a>
+            {% if not user.is_authenticated %}
+                <a href="{% url 'accounts:register' %}" class="btn-outline text-lg px-8 py-3 border-white text-white hover:bg-white hover:text-blue-600">
+                    <i class="fas fa-user-plus mr-2"></i>
+                    Join Our Community
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .line-clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
+{% endblock %}
